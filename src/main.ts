@@ -10,8 +10,12 @@ async function bootstrap() {
     AppModule,
     new FastifyAdapter(),
   );
+  app.enableCors({
+    origin: true,
+    credentials: true,
+  });
   await app.listen(
-    process.env.PORT ? Number(process.env.PORT) : 3000,
+    process.env.PORT ? Number(process.env.PORT) : 3002,
     '0.0.0.0',
   );
 }

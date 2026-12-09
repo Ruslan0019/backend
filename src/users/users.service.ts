@@ -1,14 +1,20 @@
-import { HttpService } from '@nestjs/axios';
 import { Injectable } from '@nestjs/common';
-import { firstValueFrom } from 'rxjs';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { User } from './users.entity';
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly httpService: HttpService) {}
+  constructor(
+    @InjectRepository(User)
+    private readonly usersRepository: Repository<User>,
+  ) {}
+
   async getUsers() {
-    const response = await firstValueFrom(
-      this.httpService.get('https://jsonplaceholder.typicode.com/users'),
-    );
-    return response.data;
+    return this.usersRepository.find();
+  }
+  async createUser(data: Omit<User, 'id'>) {
+    const user = this.usersRepository.create(data);
+    return this.usersRepository.save(user);
   }
 }
