@@ -1,24 +1,44 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { UsersModule } from './users/users.module';
 import { CommentsModule } from './comments/comments.module';
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { ProjectsModule } from './projects/projects.module';
+import { SkillsModule } from './skills/skills.module';
+import { WishesModule } from './wishes/wishes.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forRoot({
-      type: 'postgres',
-      host: process.env.DB_HOST || 'localhost',
-      port: Number(process.env.DB_PORT || 5432),
-      username: process.env.DB_USER || 'portfolio_db',
-      password: process.env.DB_PASSWORD || '123456789',
-      database: process.env.DB_NAME || 'portfolio_db',
-      autoLoadEntities: true,
-      synchronize: true,
+    ConfigModule.forRoot({ isGlobal: true }),
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => {
+        const syncFlag = config.get<string>('DB_SYNC');
+
+        return {
+          type: 'postgres' as const,
+          host: config.get<string>('DB_HOST', 'localhost'),
+          port: Number(config.get<string>('DB_PORT', '5432')),
+          username: config.get<string>('DB_USER', 'portfolio_db'),
+          password: config.get<string>('DB_PASSWORD', ''),
+          database: config.get<string>('DB_NAME', 'portfolio_db'),
+          autoLoadEntities: true,
+          synchronize:
+            syncFlag !== undefined
+              ? syncFlag === 'true'
+              : config.get<string>('NODE_ENV') !== 'production',
+          ssl:
+            config.get<string>('DB_SSL') === 'true'
+              ? { rejectUnauthorized: false }
+              : false,
+        };
+      },
     }),
-    UsersModule,
     CommentsModule,
+    ProjectsModule,
+    SkillsModule,
+    WishesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

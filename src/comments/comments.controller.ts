@@ -3,9 +3,10 @@ import { CommentsService } from './comments.service';
 
 @Controller('comments')
 export class CommentsController {
-  constructor(private readonly usersService: CommentsService) {}
+  constructor(private readonly commentsService: CommentsService) {}
+
   @Get()
-  async findAll() {
-    return this.usersService.getUsers();
+  findAll() {
+    return this.commentsService.getComments();
   }
 }

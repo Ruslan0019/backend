@@ -1,98 +1,100 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Portfolio Backend (NestJS)
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+REST API for a developer portfolio site, built with **NestJS 11**, **Fastify**, **TypeORM** and **PostgreSQL**. It manages users, projects and skills, and proxies comments from an external API.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Stack
 
-## Description
+- TypeScript, Node.js 22+
+- NestJS 11 with the Fastify adapter
+- TypeORM + PostgreSQL
+- class-validator / class-transformer for request validation
+- Jest + ts-jest for tests, ESLint + Prettier
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## API
 
-## Project setup
+All routes are served under the `/api` prefix.
 
-```bash
-$ npm install
-```
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api` | Hello world |
+| `GET` | `/api/health` | Health check |
+| `GET` | `/api/users?page=1&limit=20` | Paginated list of users |
+| `POST` | `/api/users` | Create a user |
+| `GET` | `/api/projects` | List projects |
+| `POST` | `/api/projects` | Create a project |
+| `GET` | `/api/skills` | List skills |
+| `POST` | `/api/skills` | Create a skill |
+| `GET` | `/api/comments` | Proxy of `jsonplaceholder.typicode.com/comments` |
 
-## Compile and run the project
+Example:
 
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+curl -X POST http://localhost:3002/api/users \
+  -H "Content-Type: application/json" \
+  -d '{"name":"Ada Lovelace","username":"ada","email":"ada@example.com"}'
 ```
 
-## Run tests
+## Project structure
+
+```
+src/
+├── main.ts              # bootstrap: Fastify, CORS, helmet, rate limit, validation
+├── app.module.ts        # root module, TypeORM configuration
+├── app.controller.ts    # GET /api, GET /api/health
+├── users/               # User entity, CRUD endpoints, DTOs
+├── comments/            # proxy to the external comments API
+├── projects/            # Project entity, CRUD endpoints
+└── skills/              # Skill entity, CRUD endpoints
+```
+
+## Configuration
+
+Copy `.env.example` to `.env` and fill in the values:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `PORT` | `3002` | HTTP port |
+| `CORS_ORIGIN` | any | Comma-separated allowed origins |
+| `DB_HOST` | `localhost` | PostgreSQL host |
+| `DB_PORT` | `5432` | PostgreSQL port |
+| `DB_USER` | `portfolio_db` | Database user |
+| `DB_PASSWORD` | - | Database password |
+| `DB_NAME` | `portfolio_db` | Database name |
+| `DB_SSL` | `false` | Enable SSL (required by Neon, Supabase, ...) |
+| `DB_SYNC` | dev: `true`, prod: `false` | Auto-create/update tables from entities |
+
+## Getting started
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+npm install
+npm run start:dev      # development (watch mode)
 ```
 
-## Deployment
+The API is then available at `http://localhost:3002/api`.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## Scripts
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+| Command | Description |
+| --- | --- |
+| `npm run start:dev` | Watch mode |
+| `npm run build` | Compile to `dist/` |
+| `npm run start:prod` | Run the compiled app |
+| `npm test` | Unit tests |
+| `npm run test:e2e` | End-to-end tests |
+| `npm run test:cov` | Coverage |
+| `npm run lint` | Lint and fix |
+| `npm run format` | Format with Prettier |
+
+## Docker
 
 ```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+docker build -t portfolio-backend .
+docker run --rm -p 3002:3002 --env-file .env portfolio-backend
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+## Deployment notes
 
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+- **Backend**: any Node/Docker host (e.g. Render) - the app reads `PORT` from the environment.
+- **Database**: a managed PostgreSQL (e.g. Neon) - set `DB_SSL=true` and the `DB_*` variables.
+- On the first deploy against an empty database, set `DB_SYNC=true` once so TypeORM creates the tables, then turn it off.
+- **Frontend**: set the API base URL to `https://<backend-host>/api` and allow the frontend origin via `CORS_ORIGIN`.
