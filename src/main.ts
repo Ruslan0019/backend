@@ -11,7 +11,9 @@ import { AppModule } from './app.module';
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter({ logger: true }),
+    // trustProxy: behind Render/nginx `request.ip` is the real client address,
+    // which the AI throttle keys on.
+    new FastifyAdapter({ logger: true, trustProxy: true }),
   );
 
   await app.register(fastifyHelmet, { contentSecurityPolicy: false });
