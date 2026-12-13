@@ -25,6 +25,8 @@ All routes are served under the `/api` prefix.
 | `GET` | `/api/skills` | List skills |
 | `POST` | `/api/skills` | Create a skill |
 | `GET` | `/api/comments` | Proxy of `jsonplaceholder.typicode.com/comments` |
+| `GET` | `/api/ai/ping` | Minimal Gemini call ("Hello, Gemini") |
+| `POST` | `/api/ai/review` | Gemini code review, body `{ "code": "..." }` |
 
 Example:
 
@@ -43,6 +45,7 @@ src/
 ├── app.controller.ts    # GET /api, GET /api/health
 ├── users/               # User entity, CRUD endpoints, DTOs
 ├── comments/            # proxy to the external comments API
+├── ai/                  # Gemini API calls (Google Gen AI SDK / Interactions API)
 ├── projects/            # Project entity, CRUD endpoints
 └── skills/              # Skill entity, CRUD endpoints
 ```
@@ -62,6 +65,8 @@ Copy `.env.example` to `.env` and fill in the values:
 | `DB_NAME` | `portfolio_db` | Database name |
 | `DB_SSL` | `false` | Enable SSL (required by Neon, Supabase, ...) |
 | `DB_SYNC` | dev: `true`, prod: `false` | Auto-create/update tables from entities |
+| `GEMINI_API_KEY` | - | Gemini API key from `https://aistudio.google.com/api-keys` |
+| `GEMINI_MODEL` | `gemini-4-hydrogen` | Model used by `src/ai` |
 
 ## Getting started
 

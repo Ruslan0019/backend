@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { AiModule } from './ai/ai.module';
 import { CommentsModule } from './comments/comments.module';
 import { ProjectsModule } from './projects/projects.module';
 import { SkillsModule } from './skills/skills.module';
@@ -35,6 +36,7 @@ import { WishesModule } from './wishes/wishes.module';
         };
       },
     }),
+    AiModule,
     CommentsModule,
     ProjectsModule,
     SkillsModule,
